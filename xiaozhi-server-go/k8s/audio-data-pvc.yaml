@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audio-data
+  namespace: xiaozhi
+spec:
+  accessModes:
+    - ReadWriteOnce  # Allow multiple pods to read/write
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: local-path  # k3s default storage class (supports ReadWriteMany if using NFS or similar)
+

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Wi-Fi Configuration</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at 20% 20%, #e0f2fe 0, rgba(224, 242, 254, 0) 35%),
+                        radial-gradient(circle at 80% 0%, #e9d5ff 0, rgba(233, 213, 255, 0) 30%),
+                        #0f172a;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: #0f172a;
+            min-height: 100vh;
+        }
+
+        .page {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 28px 18px 40px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+            padding: 20px 18px 26px;
+        }
+
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #475569;
+            font-size: 15px;
+        }
+
+        .checkmark {
+            width: 160px;
+            height: 160px;
+        }
+
+        .message {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 18px;
+            color: #0f172a;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .language-switch {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .language-switch select {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #d0d7e2;
+            background: #f8fafc;
+            font-size: 14px;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            padding: 12px 14px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 640px) {
+            .page {
+                padding: 18px 14px 32px;
+            }
+            .card {
+                padding: 16px 14px 22px;
+            }
+            .hero h1 {
+                font-size: 24px;
+            }
+            .hero p {
+                font-size: 14px;
+            }
+            .message {
+                font-size: 16px;
+            }
+            .footer-note {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <div class="language-switch">
+                <select id="language" onchange="changeLanguage()">
+                    <option value="ar-SA">العربية</option>
+                    <option value="bg-BG">Български</option>
+                    <option value="ca-ES">Català</option>
+                    <option value="cs-CZ">Čeština</option>
+                    <option value="da-DK">Dansk</option>
+                    <option value="de-DE">Deutsch</option>
+                    <option value="el-GR">Ελληνικά</option>
+                    <option value="en-US">English</option>
+                    <option value="es-ES">Español</option>
+                    <option value="fa-IR">فارسی</option>
+                    <option value="fi-FI">Suomi</option>
+                    <option value="fil-PH">Filipino</option>
+                    <option value="fr-FR">Français</option>
+                    <option value="he-IL">עברית</option>
+                    <option value="hi-IN">हिन्दी</option>
+                    <option value="hr-HR">Hrvatski</option>
+                    <option value="hu-HU">Magyar</option>
+                    <option value="id-ID">Bahasa Indonesia</option>
+                    <option value="it-IT">Italiano</option>
+                    <option value="ja-JP">日本語</option>
+                    <option value="ko-KR">한국어</option>
+                    <option value="ms-MY">Bahasa Melayu</option>
+                    <option value="nb-NO">Norsk</option>
+                    <option value="nl-NL">Nederlands</option>
+                    <option value="pl-PL">Polski</option>
+                    <option value="pt-PT">Português</option>
+                    <option value="ro-RO">Română</option>
+                    <option value="ru-RU">Русский</option>
+                    <option value="sk-SK">Slovenčina</option>
+                    <option value="sl-SI">Slovenščina</option>
+                    <option value="sr-RS">Српски</option>
+                    <option value="sv-SE">Svenska</option>
+                    <option value="th-TH">ไทย</option>
+                    <option value="tr-TR">Türkçe</option>
+                    <option value="uk-UA">Українська</option>
+                    <option value="vi-VN">Tiếng Việt</option>
+                    <option value="zh-CN">简体中文</option>
+                    <option value="zh-TW">繁體中文</option>
+                </select>
+            </div>
+
+            <div class="hero">
+                <svg class="checkmark" viewBox="0 0 52 52">
+                    <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none" stroke="#22c55e" stroke-width="3"/>
+                    <path class="checkmark__check" fill="none" stroke="#22c55e" stroke-width="3" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+                <h1 data-lang="title">Wi-Fi Configuration</h1>
+                <p data-lang="subtitle">Wi-Fi saved successfully</p>
+            </div>
+
+            <div class="message">
+                <span data-lang="restart_in">Device will restart in <span id="countdown">3</span> seconds</span>
+            </div>
+
+            <div class="footer-note">
+                <span data-lang="developer_info">Ty Van, developer</span>
+                <span data-lang="wifi_notice">Connects to 2.4 GHz Wi‑Fi only. If your router uses dual-band, ensure the 2.4G SSID is enabled and selected.</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            'ar-SA': {
+                title: 'تكوين Wi-Fi',
+                subtitle: 'تم حفظ Wi-Fi بنجاح',
+                restart_in: 'سيتم إعادة تشغيل الجهاز خلال {n} ثانية',
+                developer_info: 'Ty Van، مطور',
+                wifi_notice: 'يتصل فقط بشبكة Wi‑Fi بتردد 2.4 جيجا هرتز. إذا كان جهاز التوجيه الخاص بك يستخدم نطاقين، تأكد من تفعيل واختيار SSID 2.4G.'
+            },
+            'bg-BG': {
+                title: 'Конфигурация Wi-Fi',
+                subtitle: 'Wi-Fi е запазен успешно',
+                restart_in: 'Устройството ще се рестартира след {n} секунди',
+                developer_info: 'Ty Van, разработчик',
+                wifi_notice: 'Свързва се само с Wi‑Fi 2.4 GHz. Ако вашият рутер използва двучестотен режим, уверете се, че SSID 2.4G е активиран и избран.'
+            },
+            'ca-ES': {
+                title: 'Configuració Wi-Fi',
+                subtitle: 'Wi-Fi desat correctament',
+                restart_in: 'El dispositiu es reiniciarà en {n} segons',
+                developer_info: 'Ty Van, desenvolupador',
+                wifi_notice: 'Es connecta només a Wi‑Fi de 2.4 GHz. Si el teu router utilitza doble banda, assegura\'t que el SSID 2.4G estigui habilitat i seleccionat.'
+            },
+            'cs-CZ': {
+                title: 'Konfigurace Wi-Fi',
+                subtitle: 'Wi-Fi úspěšně uloženo',
+                restart_in: 'Zařízení se restartuje za {n} sekund',
+                developer_info: 'Ty Van, vývojář',
+                wifi_notice: 'Připojuje se pouze k Wi‑Fi 2.4 GHz. Pokud váš router používá duální pásmo, ujistěte se, že je SSID 2.4G povoleno a vybráno.'
+            },
+            'da-DK': {
+                title: 'Wi-Fi-konfiguration',
+                subtitle: 'Wi-Fi gemt succesfuldt',
+                restart_in: 'Enheden genstartes om {n} sekunder',
+                developer_info: 'Ty Van, udvikler',
+                wifi_notice: 'Forbinder kun til Wi‑Fi 2.4 GHz. Hvis din router bruger dual-band, skal du sikre, at 2.4G SSID er aktiveret og valgt.'
+            },
+            'de-DE': {
+                title: 'Wi-Fi-Konfiguration',
+                subtitle: 'Wi-Fi erfolgreich gespeichert',
+                restart_in: 'Gerät startet in {n} Sekunden neu',
+                developer_info: 'Ty Van, Entwickler',
+                wifi_notice: 'Verbindet sich nur mit Wi‑Fi 2.4 GHz. Wenn Ihr Router Dual-Band verwendet, stellen Sie sicher, dass das 2.4G SSID aktiviert und ausgewählt ist.'
+            },
+            'el-GR': {
+                title: 'Διαμόρφωση Wi-Fi',
+                subtitle: 'Το Wi-Fi αποθηκεύτηκε επιτυχώς',
+                restart_in: 'Η συσκευή θα επανεκκινηθεί σε {n} δευτερόλεπτα',
+                developer_info: 'Ty Van, προγραμματιστής',
+                wifi_notice: 'Συνδέεται μόνο με Wi‑Fi 2.4 GHz. Εάν ο δρομολογητής σας χρησιμοποιεί διπλό εύρος ζώνης, βεβαιωθείτε ότι το SSID 2.4G είναι ενεργοποιημένο και επιλεγμένο.'
+            },
+            'en-US': {
+                title: 'Wi-Fi Configuration',
+                subtitle: 'Wi-Fi saved successfully',
+                restart_in: 'Device will restart in {n} seconds',
+                developer_info: 'Ty Van, developer',
+                wifi_notice: 'Connects to 2.4 GHz Wi‑Fi only. If your router uses dual-band, ensure the 2.4G SSID is enabled and selected.'
+            },
+            'es-ES': {
+                title: 'Configuración Wi-Fi',
+                subtitle: 'Wi-Fi guardado correctamente',
+                restart_in: 'El dispositivo se reiniciará en {n} segundos',
+                developer_info: 'Ty Van, desarrollador',
+                wifi_notice: 'Se conecta solo a Wi‑Fi de 2.4 GHz. Si su router usa banda dual, asegúrese de que el SSID 2.4G esté habilitado y seleccionado.'
+            },
+            'fa-IR': {
+                title: 'پیکربندی Wi-Fi',
+                subtitle: 'Wi-Fi با موفقیت ذخیره شد',
+                restart_in: 'دستگاه در {n} ثانیه راه‌اندازی مجدد می‌شود',
+                developer_info: 'Ty Van، توسعه‌دهنده',
+                wifi_notice: 'فقط به Wi‑Fi 2.4 گیگاهرتز متصل می‌شود. اگر روتر شما از باند دوگانه استفاده می‌کند، مطمئن شوید که SSID 2.4G فعال و انتخاب شده است.'
+            },
+            'fi-FI': {
+                title: 'Wi-Fi-määritys',
+                subtitle: 'Wi-Fi tallennettu onnistuneesti',
+                restart_in: 'Laite käynnistyy uudelleen {n} sekunnin kuluttua',
+                developer_info: 'Ty Van, kehittäjä',
+                wifi_notice: 'Yhdistää vain 2.4 GHz Wi‑Fi-verkkoon. Jos reitittimesi käyttää kaksikaistaista, varmista, että 2.4G SSID on käytössä ja valittu.'
+            },
+            'fil-PH': {
+                title: 'Pagsasaayos ng Wi-Fi',
+                subtitle: 'Matagumpay na na-save ang Wi-Fi',
+                restart_in: 'Muli na magsisimula ang device sa {n} segundo',
+                developer_info: 'Ty Van, developer',
+                wifi_notice: 'Kumokonekta lamang sa Wi‑Fi na 2.4 GHz. Kung gumagamit ang iyong router ng dual-band, siguraduhing naka-enable at napili ang 2.4G SSID.'
+            },
+            'fr-FR': {
+                title: 'Configuration Wi-Fi',
+                subtitle: 'Wi-Fi enregistré avec succès',
+                restart_in: 'L\'appareil redémarrera dans {n} secondes',
+                developer_info: 'Ty Van, développeur',
+                wifi_notice: 'Se connecte uniquement au Wi‑Fi 2.4 GHz. Si votre routeur utilise la double bande, assurez-vous que le SSID 2.4G est activé et sélectionné.'
+            },
+            'he-IL': {
+                title: 'הגדרות Wi-Fi',
+                subtitle: 'Wi-Fi נשמר בהצלחה',
+                restart_in: 'המכשיר יתחיל מחדש בעוד {n} שניות',
+                developer_info: 'Ty Van, מפתח',
+                wifi_notice: 'מתחבר רק ל‑Wi‑Fi 2.4 GHz. אם הנתב שלך משתמש בדו-פס, ודא ש‑SSID 2.4G מופעל ונבחר.'
+            },
+            'hi-IN': {
+                title: 'Wi-Fi कॉन्फ़िगरेशन',
+                subtitle: 'Wi-Fi सफलतापूर्वक सहेजा गया',
+                restart_in: 'डिवाइस {n} सेकंड में पुनरारंभ होगा',
+                developer_info: 'Ty Van, डेवलपर',
+                wifi_notice: 'केवल 2.4 GHz Wi‑Fi से कनेक्ट होता है। यदि आपका राउटर डुअल-बैंड का उपयोग करता है, तो सुनिश्चित करें कि 2.4G SSID सक्षम और चयनित है।'
+            },
+            'hr-HR': {
+                title: 'Konfiguracija Wi-Fi',
+                subtitle: 'Wi-Fi uspješno spremljen',
+                restart_in: 'Uređaj će se ponovno pokrenuti za {n} sekundi',
+                developer_info: 'Ty Van, programer',
+                wifi_notice: 'Povezuje se samo s Wi‑Fi 2.4 GHz. Ako vaš ruter koristi dual-band, provjerite da je 2.4G SSID omogućen i odabran.'
+            },
+            'hu-HU': {
+                title: 'Wi-Fi konfiguráció',
+                subtitle: 'Wi-Fi sikeresen mentve',
+                restart_in: 'Az eszköz {n} másodperc múlva újraindul',
+                developer_info: 'Ty Van, fejlesztő',
+                wifi_notice: 'Csak 2.4 GHz Wi‑Fi-hez csatlakozik. Ha az útválasztója duális sávot használ, győződjön meg arról, hogy a 2.4G SSID engedélyezve és kiválasztva van.'
+            },
+            'id-ID': {
+                title: 'Konfigurasi Wi-Fi',
+                subtitle: 'Wi-Fi berhasil disimpan',
+                restart_in: 'Perangkat akan restart dalam {n} detik',
+                developer_info: 'Ty Van, pengembang',
+                wifi_notice: 'Hanya terhubung ke Wi‑Fi 2.4 GHz. Jika router Anda menggunakan dual-band, pastikan SSID 2.4G diaktifkan dan dipilih.'
+            },
+            'it-IT': {
+                title: 'Configurazione Wi-Fi',
+                subtitle: 'Wi-Fi salvato con successo',
+                restart_in: 'Il dispositivo si riavvierà tra {n} secondi',
+                developer_info: 'Ty Van, sviluppatore',
+                wifi_notice: 'Si connette solo a Wi‑Fi 2.4 GHz. Se il router utilizza la doppia banda, assicurarsi che il SSID 2.4G sia abilitato e selezionato.'
+            },
+            'ja-JP': {
+                title: 'Wi-Fi設定',
+                subtitle: 'Wi-Fiが正常に保存されました',
+                restart_in: 'デバイスは{n}秒後に再起動します',
+                developer_info: 'Ty Van、開発者',
+                wifi_notice: '2.4 GHz Wi‑Fiのみに接続します。ルーターがデュアルバンドを使用している場合、2.4G SSIDが有効で選択されていることを確認してください。'
+            },
+            'ko-KR': {
+                title: 'Wi-Fi 구성',
+                subtitle: 'Wi-Fi가 성공적으로 저장되었습니다',
+                restart_in: '장치가 {n}초 후에 재시작됩니다',
+                developer_info: 'Ty Van, 개발자',
+                wifi_notice: '2.4 GHz Wi‑Fi에만 연결됩니다. 라우터가 듀얼 밴드를 사용하는 경우 2.4G SSID가 활성화되고 선택되었는지 확인하세요.'
+            },
+            'ms-MY': {
+                title: 'Konfigurasi Wi-Fi',
+                subtitle: 'Wi-Fi berjaya disimpan',
+                restart_in: 'Peranti akan dimulakan semula dalam {n} saat',
+                developer_info: 'Ty Van, pembangun',
+                wifi_notice: 'Hanya menyambung ke Wi‑Fi 2.4 GHz. Jika router anda menggunakan dual-band, pastikan SSID 2.4G diaktifkan dan dipilih.'
+            },
+            'nb-NO': {
+                title: 'Wi-Fi-konfigurasjon',
+                subtitle: 'Wi-Fi lagret vellykket',
+                restart_in: 'Enheten vil starte på nytt om {n} sekunder',
+                developer_info: 'Ty Van, utvikler',
+                wifi_notice: 'Kobler kun til Wi‑Fi 2.4 GHz. Hvis ruteren din bruker dual-band, sørg for at 2.4G SSID er aktivert og valgt.'
+            },
+            'nl-NL': {
+                title: 'Wi-Fi-configuratie',
+                subtitle: 'Wi-Fi succesvol opgeslagen',
+                restart_in: 'Apparaat wordt over {n} seconden opnieuw opgestart',
+                developer_info: 'Ty Van, ontwikkelaar',
+                wifi_notice: 'Verbindt alleen met Wi‑Fi 2.4 GHz. Als uw router dual-band gebruikt, zorg er dan voor dat het 2.4G SSID is ingeschakeld en geselecteerd.'
+            },
+            'pl-PL': {
+                title: 'Konfiguracja Wi-Fi',
+                subtitle: 'Wi-Fi zapisane pomyślnie',
+                restart_in: 'Urządzenie uruchomi się ponownie za {n} sekund',
+                developer_info: 'Ty Van, programista',
+                wifi_notice: 'Łączy się tylko z Wi‑Fi 2.4 GHz. Jeśli router używa pasma podwójnego, upewnij się, że SSID 2.4G jest włączone i wybrane.'
+            },
+            'pt-PT': {
+                title: 'Configuração Wi-Fi',
+                subtitle: 'Wi-Fi guardado com sucesso',
+                restart_in: 'O dispositivo reiniciará em {n} segundos',
+                developer_info: 'Ty Van, programador',
+                wifi_notice: 'Conecta-se apenas a Wi‑Fi 2.4 GHz. Se o router utilizar banda dupla, certifique-se de que o SSID 2.4G está ativado e selecionado.'
+            },
+            'ro-RO': {
+                title: 'Configurare Wi-Fi',
+                subtitle: 'Wi-Fi salvat cu succes',
+                restart_in: 'Dispozitivul se va reporni în {n} secunde',
+                developer_info: 'Ty Van, dezvoltator',
+                wifi_notice: 'Se conectează doar la Wi‑Fi 2.4 GHz. Dacă routerul dvs. folosește bandă duală, asigurați-vă că SSID 2.4G este activat și selectat.'
+            },
+            'ru-RU': {
+                title: 'Настройка Wi-Fi',
+                subtitle: 'Wi-Fi успешно сохранен',
+                restart_in: 'Устройство перезапустится через {n} секунд',
+                developer_info: 'Ty Van, разработчик',
+                wifi_notice: 'Подключается только к Wi‑Fi 2.4 GHz. Если ваш роутер использует двухдиапазонный режим, убедитесь, что SSID 2.4G включен и выбран.'
+            },
+            'sk-SK': {
+                title: 'Konfigurácia Wi-Fi',
+                subtitle: 'Wi-Fi úspešne uložené',
+                restart_in: 'Zariadenie sa reštartuje za {n} sekúnd',
+                developer_info: 'Ty Van, vývojár',
+                wifi_notice: 'Pripojí sa len k Wi‑Fi 2.4 GHz. Ak váš router používa duálne pásmo, uistite sa, že SSID 2.4G je povolené a vybrané.'
+            },
+            'sl-SI': {
+                title: 'Konfiguracija Wi-Fi',
+                subtitle: 'Wi-Fi uspešno shranjen',
+                restart_in: 'Naprava se bo znova zagnala čez {n} sekund',
+                developer_info: 'Ty Van, razvijalec',
+                wifi_notice: 'Povezuje se samo z Wi‑Fi 2.4 GHz. Če vaš usmerjevalnik uporablja dvojni pas, se prepričajte, da je SSID 2.4G omogočen in izbran.'
+            },
+            'sr-RS': {
+                title: 'Конфигурација Wi-Fi',
+                subtitle: 'Wi-Fi успешно сачуван',
+                restart_in: 'Уређај ће се поново покренути за {n} секунди',
+                developer_info: 'Ty Van, програмер',
+                wifi_notice: 'Повезује се само са Wi‑Fi 2.4 GHz. Ако ваш рутер користи двоструки опсег, уверите се да је SSID 2.4G омогућен и изабран.'
+            },
+            'sv-SE': {
+                title: 'Wi-Fi-konfiguration',
+                subtitle: 'Wi-Fi sparades framgångsrikt',
+                restart_in: 'Enheten startar om om {n} sekunder',
+                developer_info: 'Ty Van, utvecklare',
+                wifi_notice: 'Ansluter endast till Wi‑Fi 2.4 GHz. Om din router använder dual-band, se till att 2.4G SSID är aktiverat och valt.'
+            },
+            'th-TH': {
+                title: 'การกำหนดค่า Wi-Fi',
+                subtitle: 'บันทึก Wi-Fi สำเร็จ',
+                restart_in: 'อุปกรณ์จะรีสตาร์ทใน {n} วินาที',
+                developer_info: 'Ty Van, นักพัฒนา',
+                wifi_notice: 'เชื่อมต่อกับ Wi‑Fi 2.4 GHz เท่านั้น หากเราเตอร์ของคุณใช้ dual-band ให้แน่ใจว่า SSID 2.4G ถูกเปิดใช้งานและเลือกไว้'
+            },
+            'tr-TR': {
+                title: 'Wi-Fi Yapılandırması',
+                subtitle: 'Wi-Fi başarıyla kaydedildi',
+                restart_in: 'Cihaz {n} saniye içinde yeniden başlatılacak',
+                developer_info: 'Ty Van, geliştirici',
+                wifi_notice: 'Yalnızca 2.4 GHz Wi‑Fi\'ye bağlanır. Yönlendiriciniz çift bant kullanıyorsa, 2.4G SSID\'nin etkinleştirildiğinden ve seçildiğinden emin olun.'
+            },
+            'uk-UA': {
+                title: 'Налаштування Wi-Fi',
+                subtitle: 'Wi-Fi успішно збережено',
+                restart_in: 'Пристрій перезапуститься через {n} секунд',
+                developer_info: 'Ty Van, розробник',
+                wifi_notice: 'Підключається лише до Wi‑Fi 2.4 GHz. Якщо ваш маршрутизатор використовує двохдіапазонний режим, переконайтеся, що SSID 2.4G увімкнено та вибрано.'
+            },
+            'vi-VN': {
+                title: 'Cấu hình Wi-Fi',
+                subtitle: 'Wi-Fi đã được lưu thành công',
+                restart_in: 'Thiết bị sẽ khởi động lại sau {n} giây',
+                developer_info: 'Ty Van, nhà phát triển',
+                wifi_notice: 'Chỉ kết nối với Wi‑Fi 2.4 GHz. Nếu bộ định tuyến của bạn sử dụng băng tần kép, hãy đảm bảo SSID 2.4G được bật và chọn.'
+            },
+            'zh-CN': {
+                title: 'Wi-Fi 配置',
+                subtitle: 'Wi-Fi 已保存',
+                restart_in: '设备将在 {n} 秒后重启',
+                developer_info: 'Ty Van，开发者',
+                wifi_notice: '仅支持 2.4 GHz Wi‑Fi。如使用双频路由器，请确保已启用并选择 2.4G SSID。'
+            },
+            'zh-TW': {
+                title: 'Wi-Fi 設定',
+                subtitle: 'Wi-Fi 已儲存',
+                restart_in: '裝置將在 {n} 秒後重新啟動',
+                developer_info: 'Ty Van，開發者',
+                wifi_notice: '僅支援 2.4 GHz Wi‑Fi。如使用雙頻路由器，請確保已啟用並選擇 2.4G SSID。'
+            }
+        };
+
+        const languageMap = {
+            'ar': 'ar-SA', 'ar-SA': 'ar-SA', 'ar-EG': 'ar-SA', 'ar-AE': 'ar-SA',
+            'bg': 'bg-BG', 'bg-BG': 'bg-BG',
+            'ca': 'ca-ES', 'ca-ES': 'ca-ES',
+            'cs': 'cs-CZ', 'cs-CZ': 'cs-CZ',
+            'da': 'da-DK', 'da-DK': 'da-DK',
+            'de': 'de-DE', 'de-DE': 'de-DE',
+            'el': 'el-GR', 'el-GR': 'el-GR',
+            'en': 'en-US', 'en-US': 'en-US', 'en-GB': 'en-US', 'en-CA': 'en-US', 'en-AU': 'en-US',
+            'es': 'es-ES', 'es-ES': 'es-ES', 'es-MX': 'es-ES',
+            'fa': 'fa-IR', 'fa-IR': 'fa-IR',
+            'fi': 'fi-FI', 'fi-FI': 'fi-FI',
+            'fil': 'fil-PH', 'fil-PH': 'fil-PH', 'tl': 'fil-PH',
+            'fr': 'fr-FR', 'fr-FR': 'fr-FR', 'fr-CA': 'fr-FR', 'fr-BE': 'fr-FR',
+            'he': 'he-IL', 'he-IL': 'he-IL', 'iw': 'he-IL',
+            'hi': 'hi-IN', 'hi-IN': 'hi-IN',
+            'hr': 'hr-HR', 'hr-HR': 'hr-HR',
+            'hu': 'hu-HU', 'hu-HU': 'hu-HU',
+            'id': 'id-ID', 'id-ID': 'id-ID',
+            'it': 'it-IT', 'it-IT': 'it-IT',
+            'ja': 'ja-JP', 'ja-JP': 'ja-JP',
+            'ko': 'ko-KR', 'ko-KR': 'ko-KR',
+            'ms': 'ms-MY', 'ms-MY': 'ms-MY',
+            'nb': 'nb-NO', 'nb-NO': 'nb-NO',
+            'nl': 'nl-NL', 'nl-NL': 'nl-NL',
+            'pl': 'pl-PL', 'pl-PL': 'pl-PL',
+            'pt': 'pt-PT', 'pt-PT': 'pt-PT',
+            'ro': 'ro-RO', 'ro-RO': 'ro-RO',
+            'ru': 'ru-RU', 'ru-RU': 'ru-RU',
+            'sk': 'sk-SK', 'sk-SK': 'sk-SK',
+            'sl': 'sl-SI', 'sl-SI': 'sl-SI',
+            'sr': 'sr-RS', 'sr-RS': 'sr-RS',
+            'sv': 'sv-SE', 'sv-SE': 'sv-SE',
+            'th': 'th-TH', 'th-TH': 'th-TH',
+            'tr': 'tr-TR', 'tr-TR': 'tr-TR',
+            'uk': 'uk-UA', 'uk-UA': 'uk-UA',
+            'vi': 'vi-VN', 'vi-VN': 'vi-VN',
+            'zh': 'zh-CN', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW'
+        };
+
+        function t(lang, key) {
+            const langObj = translations[lang] || translations['en-US'];
+            if (langObj && langObj[key]) return langObj[key];
+            return translations['en-US'][key] || '';
+        }
+
+        function getPreferredLanguage() {
+            const stored = localStorage.getItem('preferred_language');
+            if (stored && translations[stored]) return stored;
+            const browserLang = navigator.language || 'en-US';
+            const mapped = languageMap[browserLang] || languageMap[browserLang.split('-')[0]] || 'en-US';
+            return mapped;
+        }
+
+        function changeLanguage() {
+            const lang = document.getElementById('language').value;
+            if (!translations[lang]) {
+                document.getElementById('language').value = 'en-US';
+                return changeLanguage();
+            }
+
+            document.title = t(lang, 'title');
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (key === 'restart_in') {
+                    const count = document.getElementById('countdown').textContent;
+                    el.innerHTML = t(lang, key).replace('{n}', count);
+                } else {
+                    el.textContent = t(lang, key);
+                }
+            });
+
+            localStorage.setItem('preferred_language', lang);
+        }
+
+        function startCountdown() {
+            let count = 3;
+            const countdownElement = document.getElementById('countdown');
+            const langSelect = document.getElementById('language');
+
+            const timer = setInterval(() => {
+                count--;
+                if (countdownElement) {
+                    countdownElement.textContent = count;
+                    const lang = langSelect.value;
+                    const restartText = t(lang, 'restart_in').replace('{n}', count);
+                    document.querySelectorAll('[data-lang="restart_in"]').forEach(el => {
+                        el.innerHTML = restartText;
+                    });
+                }
+
+                if (count <= 0) {
+                    clearInterval(timer);
+                    fetch('/reboot', { method: 'POST' })
+                        .catch((error) => console.error('Error:', error))
+                        .finally(() => window.close());
+                }
+            }, 1000);
+        }
+
+        window.addEventListener('load', () => {
+            const lang = getPreferredLanguage();
+            document.getElementById('language').value = lang;
+            changeLanguage();
+            startCountdown();
+        });
+    </script>
+</body>
+</html>

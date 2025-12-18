@@ -1,0 +1,16 @@
+
+{
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "ostb-1st-wifi_2",
+            "sdkconfig_append": [
+                "CONFIG_LANGUAGE_VI_VN=y",
+                "CONFIG_BOOTLOADER_LOG_LEVEL_DEBUG=y",
+                "CONFIG_USE_ACOUSTIC_WIFI_PROVISIONING=y",
+                "CONFIG_SR_WN_WN9_HILILI_TTS=y",
+                "CONFIG_SR_MN_EN_MULTINET5_SINGLE_RECOGNITION_QUANT8=y"
+            ]
+        }
+    ]
+}

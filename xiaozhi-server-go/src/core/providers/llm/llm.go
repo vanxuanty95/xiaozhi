@@ -1,0 +1,89 @@
+package llm
+
+import (
+	"fmt"
+	"xiaozhi-server-go/src/core/types"
+)
+
+// Config LLM configuration structure
+type Config struct {
+	Name        string                 `yaml:"name"` // LLM provider name
+	Type        string                 `yaml:"type"`
+	ModelName   string                 `yaml:"model_name"`
+	BaseURL     string                 `yaml:"base_url,omitempty"`
+	APIKey      string                 `yaml:"api_key,omitempty"`
+	Temperature float64                `yaml:"temperature,omitempty"`
+	MaxTokens   int                    `yaml:"max_tokens,omitempty"`
+	TopP        float64                `yaml:"top_p,omitempty"`
+	Extra       map[string]interface{} `yaml:",inline"`
+}
+
+// Provider LLM provider interface
+type Provider interface {
+	types.LLMProvider
+}
+
+// BaseProvider LLM base implementation
+type BaseProvider struct {
+	config    *Config
+	SessionID string // Current session ID
+}
+
+// Config Gets configuration
+func (p *BaseProvider) Config() *Config {
+	return p.config
+}
+
+// NewBaseProvider Creates LLM base provider
+func NewBaseProvider(config *Config) *BaseProvider {
+	return &BaseProvider{
+		config: config,
+	}
+}
+
+// Initialize Initializes provider
+func (p *BaseProvider) Initialize() error {
+	return nil
+}
+
+// Cleanup Cleans up resources
+func (p *BaseProvider) Cleanup() error {
+	return nil
+}
+
+func (p *BaseProvider) GetSessionID() string {
+	return p.SessionID
+}
+
+func (p *BaseProvider) SetIdentityFlag(idType string, flag string) {
+	// Default implementation, subclasses can override
+}
+
+// Factory LLM factory function type
+type Factory func(config *Config) (Provider, error)
+
+var factories = make(map[string]Factory)
+
+// Register Registers LLM provider factory
+func Register(name string, factory Factory) {
+	factories[name] = factory
+}
+
+// Create Creates LLM provider instance
+func Create(name string, config *Config) (Provider, error) {
+	factory, ok := factories[name]
+	if !ok {
+		return nil, fmt.Errorf("Unknown LLM provider: %s", name)
+	}
+
+	provider, err := factory(config)
+	if err != nil {
+		return nil, fmt.Errorf("Failed to create LLM provider: %v", err)
+	}
+
+	if err := provider.Initialize(); err != nil {
+		return nil, fmt.Errorf("Failed to initialize LLM provider: %v", err)
+	}
+
+	return provider, nil
+}

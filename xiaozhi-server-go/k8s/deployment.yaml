@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xiaozhi-server
+  namespace: xiaozhi
+  labels:
+    app: xiaozhi-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: xiaozhi-server
+  template:
+    metadata:
+      labels:
+        app: xiaozhi-server
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      containers:
+      - name: xiaozhi-server
+        image: ghcr.io/vanxuanty95/xiaozhi-server-go:v1.0.24  # This will be updated by GitHub Actions
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: websocket
+          containerPort: 8000
+          protocol: TCP
+        env:
+        # MySQL database configuration
+        - name: DATABASE_URL
+          value: "mysql://xiaozhi:xiaozhi_password_2024@mysql:3306/xiaozhi"
+        - name: ENV
+          value: "production"
+        # Web frontend is served on port 8080 (frontend files are in /app/web from Docker image)
+        - name: PORT
+          value: "8080"
+        - name: LOG_DIR
+          value: "/app/logs"
+
+        # Gmail OAuth2 (used for Gmail connect/callback endpoints)
+        - name: GOOGLE_OAUTH_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: google-oauth-client-id
+              optional: true
+        - name: GOOGLE_OAUTH_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: google-oauth-client-secret
+              optional: true
+        - name: GOOGLE_OAUTH_REDIRECT_URL
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: google-oauth-redirect-url
+              optional: true
+        - name: FRONTEND_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: frontend-base-url
+              optional: true
+        resources:
+          limits:
+            cpu: "2000m"
+            memory: "1Gi"
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+        - name: config
+          mountPath: /app/config.yaml
+          subPath: config.yaml
+        - name: audio-data
+          mountPath: /app/data
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 600
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 600
+          timeoutSeconds: 3
+          failureThreshold: 3
+      volumes:
+      - name: logs
+        emptyDir: {}
+      - name: config
+        configMap:
+          name: xiaozhi-config
+      - name: audio-data
+        persistentVolumeClaim:
+          claimName: audio-data
+      restartPolicy: Always
+

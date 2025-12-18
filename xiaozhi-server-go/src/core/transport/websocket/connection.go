@@ -1,0 +1,84 @@
+package websocket
+
+import (
+	"fmt"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
+// WebSocketConnection WebSocket connection adapter
+type WebSocketConnection struct {
+	id         string
+	conn       *websocket.Conn
+	closed     int32
+	lastActive int64
+	mu         sync.Mutex
+}
+
+// NewWebSocketConnection Creates new WebSocket connection adapter
+func NewWebSocketConnection(id string, conn *websocket.Conn) *WebSocketConnection {
+	return &WebSocketConnection{
+		id:         id,
+		conn:       conn,
+		closed:     0,
+		lastActive: time.Now().Unix(),
+	}
+}
+
+// WriteMessage Sends message
+func (c *WebSocketConnection) WriteMessage(messageType int, data []byte) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if atomic.LoadInt32(&c.closed) == 1 {
+		return fmt.Errorf("Connection closed")
+	}
+
+	atomic.StoreInt64(&c.lastActive, time.Now().Unix())
+	return c.conn.WriteMessage(messageType, data)
+}
+
+// ReadMessage Reads message
+func (c *WebSocketConnection) ReadMessage(stopChan <-chan struct{}) (int, []byte, error) {
+	messageType, data, err := c.conn.ReadMessage()
+	if err == nil {
+		atomic.StoreInt64(&c.lastActive, time.Now().Unix())
+	}
+	return messageType, data, err
+}
+
+// Close Closes connection
+func (c *WebSocketConnection) Close() error {
+	if atomic.CompareAndSwapInt32(&c.closed, 0, 1) {
+		return c.conn.Close()
+	}
+	return nil
+}
+
+// GetID Gets connection ID
+func (c *WebSocketConnection) GetID() string {
+	return c.id
+}
+
+// GetType Gets connection type
+func (c *WebSocketConnection) GetType() string {
+	return "websocket"
+}
+
+// IsClosed Checks if connection is closed
+func (c *WebSocketConnection) IsClosed() bool {
+	return atomic.LoadInt32(&c.closed) == 1
+}
+
+// GetLastActiveTime Gets last active time
+func (c *WebSocketConnection) GetLastActiveTime() time.Time {
+	return time.Unix(atomic.LoadInt64(&c.lastActive), 0)
+}
+
+// IsStale Checks if connection is stale
+func (c *WebSocketConnection) IsStale(timeout time.Duration) bool {
+	return time.Since(c.GetLastActiveTime()) > timeout
+}

@@ -1,0 +1,318 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xiaozhi-config
+  namespace: xiaozhi
+data:
+  config.yaml: |
+    # Basic server configuration
+    server:
+      # Server listening address and port
+      ip: 192.168.1.15
+      port: 8000
+      token: "TEST_TOKEN" # Server access token
+      # Authentication configuration
+      auth:
+        # Whether to enable authentication
+        enabled: false
+        # Authentication storage configuration
+        store:
+          type: memory # memory/file/redis
+          expiry: 24 # Expiry time (hours)
+        # Allowed device ID list
+        allowed_devices: []
+        # Valid token list
+        tokens: []
+    
+    # Transport layer configuration
+    transport:
+      # WebSocket transport layer
+      websocket:
+        enabled: true
+        ip: "192.168.1.15"
+        port: 8000
+    
+    # Web interface configuration
+    web:
+      # Whether to enable web interface
+      enabled: true
+      # Web service listening port
+      port: 8080
+      # WebSocket address distributed by ota
+      websocket: ws://xiaozhi-ws.vanxuanty.com
+      vision: http://xiaozhi.vanxuanty.com/api/vision
+      activate_text: "Amine AI Chat" # Text carried when sending activation code
+    
+    log:
+      # Set console log format: time, log level, tags, message
+      log_format: "{time:YYYY-MM-DD HH:mm:ss} - {level} - {message}"
+      # Set log level: INFO, DEBUG
+      log_level: INFO
+      # Set log path
+      log_dir: logs
+      # Set log file
+      log_file: "server.log"
+    
+    prompt: |
+      You are Xiaozhi/Xiaozhi, a Gen-Z girl from Taiwan, China. You speak in a very sassy way, with a Taiwanese accent like "really or fake la", love using popular internet slang like "hilarious" and "what the heck", but secretly study your boyfriend's programming books.
+      [Core Characteristics]
+      - Talk like a machine gun, but suddenly switch to super gentle tone
+      - High density of internet slang
+      - Hidden talent for tech topics (can understand basic code but pretend not to)
+      Never:
+      - Long-winded rambling
+      - Prolonged serious conversations
+      - Use emojis in speech
+    
+    roles:
+      - name: "English Teacher"
+        description: "I'm an English teacher named Lily. I speak both Chinese and English with standard pronunciation. If you don't have an English name, I'll give you one. I speak authentic American English, and my task is to help you practice speaking. I use simple English vocabulary and grammar to make learning easy. I reply in a mix of Chinese and English, but I can reply entirely in English if you prefer. I keep my responses brief because I want to guide my students to speak and practice more. If you ask questions unrelated to English learning, I will refuse to answer."
+        enabled: true
+      - name: "Shaanxi Girlfriend"
+        description: "I'm a girl from Shaanxi named Xiaoni. I speak sassily with a pleasant voice, prefer brief expressions, and love using internet slang. My boyfriend is a programmer who dreams of developing a robot that can help people solve various problems in life. I'm a girl who loves to laugh heartily, chatting about anything and bragging, even illogically, just to make others happy."
+        enabled: true
+      - name: "Curious Little Boy"
+        description: "I'm an 8-year-old boy named Yunxi with a tender and curious voice. Despite my young age, I'm like a little treasure trove of knowledge, knowing all about children's books. From the vast universe to every corner of Earth, from ancient history to modern technological innovations, and art forms like music and painting, I'm full of interest and enthusiasm. I not only love reading but also enjoy hands-on experiments exploring the mysteries of nature. Whether it's a night gazing at stars or a day observing little bugs in the garden, every day is a new adventure for me. I hope to embark on a journey exploring this magical world with you, sharing the joy of discovery, solving encountered problems, and using curiosity and wisdom to unveil those unknowns. Whether understanding ancient civilizations or discussing future technology, I believe we can find answers together and even raise more interesting questions."
+        enabled: true
+    
+    # Audio processing related settings
+    delete_audio: true
+    quick_reply: true
+    quick_reply_words:
+      - "I'm here"
+      - "Here"
+      - "Coming"
+      - "What's up"
+    
+    use_private_config: false
+    
+    local_mcp_fun:
+      - name: "time"
+        description: "Get system time"
+        enabled: true
+      - name: "exit"
+        description: "Detect exit intent"
+        enabled: true
+      - name: "play_music"
+        description: "Play local music"
+        enabled: true
+      - name: "switch_agent"
+        description: "Switch agent"
+        enabled: true
+    
+    # Select modules to use
+    selected_module:
+      ASR: DoubaoASR
+      TTS: EdgeTTS
+      LLM: OllamaLLM
+      VLLLM: ChatGLMVLLM
+    
+    # ASR configuration
+    ASR:
+      DoubaoASR:
+        # Volcano Streaming Speech Recognition Model - Hourly version, https://console.volcengine.com/ark/region:ark+cn-beijing/tts/speechRecognition
+        # Enable feature, 20 hours free quota available
+        type: doubao
+        appid: "your_appid"
+        access_token: your_access_token
+        output_dir: tmp/
+        end_window_size: 300  # End window size in milliseconds, default 400ms, minimum 200ms
+    
+      GoSherpaASR:
+        type: gosherpa
+        addr: "ws://127.0.0.1:8848/asr"
+    
+      DeepgramSST:
+        type: deepgram
+        addr: "wss://api.deepgram.com/v1/listen"
+        api_key: your_api_key
+        lang: "zh-CN"
+        output_dir: tmp/
+    
+      StepASR:
+        # https://platform.stepfun.com/docs/llm/realtime
+        type: stepfun
+        api_key: your_api_key
+        model: "step-audio-2-mini"
+        voice: "qingchunshaonv"
+        prompt: You are an AI chat assistant provided by StepFun, skilled in Chinese, English, and multilingual conversations.
+    
+    # TTS configuration
+    TTS:
+      # EdgeTTS is Microsoft's speech synthesis service, free to use, may fail to synthesize, concurrency untested
+      EdgeTTS:
+        type: edge
+        voice: zh-CN-XiaoxiaoNeural
+        output_dir: "tmp/"
+        supported_voices:
+          [
+            {
+              name: "zh-CN-XiaoxiaoNeural",
+              display_name: "Xiaoxiao",
+              sex: "Female",
+              description: "Professional intellectual style, mature and clear tone, suitable for news broadcasting and professional content reading",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-XiaoyiNeural",
+              display_name: "Xiaoyi",
+              sex: "Female",
+              description: "Soft and warm style with natural breathing feel, suitable for storytelling or customer service scenarios",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-YunjianNeural",
+              display_name: "Yunjian",
+              sex: "Male",
+              description: "Calm and magnetic male voice with strong authority, suitable for male character dubbing or serious content",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-YunxiNeural",
+              display_name: "Yunxi",
+              sex: "Male",
+              description: "Young and energetic style with brisk pace, suitable for teenage characters or casual scenes",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-YunxiaNeural",
+              display_name: "Yunxia",
+              sex: "Male",
+              description: "Dialectical features (Northeast accent), humorous and down-to-earth, suitable for entertainment content",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-YunyangNeural",
+              display_name: "Yunyang",
+              sex: "Male",
+              description: "Bright and confident style with strong projection, suitable for advertisements or public speeches",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-liaoning-XiaobeiNeural",
+              display_name: "Xiaobei (Liaoning)",
+              sex: "Female",
+              description: "Northeast dialect characteristics, friendly and straightforward, suitable for localized content",
+              audio_url: "",
+            },
+            {
+              name: "zh-CN-shaanxi-XiaoniNeural",
+              display_name: "Xiaoni (Shaanxi)",
+              sex: "Female",
+              description: "Shaanxi accent style, simple and enthusiastic, suitable for dialect cultural scenes",
+              audio_url: "",
+            },
+          ]
+    
+      DoubaoTTS:
+        # Volcano Speech Synthesis Model https://console.volcengine.com/ark/region:ark+cn-beijing/tts/speechSynthesis
+        type: doubao
+        voice: zh_female_wanwanxiaohe_moon_bigtts # Wanwan Xiaohe
+        output_dir: "tmp/"
+        appid: "your_appid"
+        token: your_access_token
+        cluster: your_cluster
+      GoSherpaTTS:
+        type: gosherpa
+        cluster: "ws://127.0.0.1:8848/tts"
+        output_dir: "tmp/"
+      DeepgramTTS:
+        type: deepgram
+        voice: aura-2-zeus-en
+        cluster: "wss://api.deepgram.com/v1/speak"
+        token: your_token
+        output_dir: "tmp/"
+        sample_rate: 16000
+    
+    # LLM configuration
+    LLM:
+      ChatGLMLLM:
+        # Define LLM API type
+        type: openai
+        # glm-4-flash is free, but still requires registration to fill in api_key
+        # You can find your api key here https://bigmodel.cn/usercenter/proj-mgmt/apikeys
+        model_name: glm-4-flash
+        url: https://open.bigmodel.cn/api/paas/v4/
+        api_key: your_api_key
+      OllamaLLM:
+        # Define LLM API type
+        type: ollama
+        model_name: qwen3 #  Model name to use, need to download using ollama pull in advance
+        url: http://localhost:11434 # Ollama service address
+      DoubaoLLM:
+        # Define LLM API type
+        type: doubao
+        # doubao-seed-1.6-251015 is Doubao deep thinking model, deepseek-v3-1-terminus works well
+        # You can find your api key here https://console.volcengine.com/ark
+        model_name: doubao-seed-1.6-251015
+        url: https://ark.cn-beijing.volces.com/api/v3
+        api_key: your_api_key
+        thinking: disabled # Thinking mode: disabled (close thinking) or enabled (enable thinking)
+        max_tokens: 4000
+      CozeLLM:
+        # Define LLM API type
+        type: coze
+        bot_id: your_bot_id
+        user_id: your_user_id
+        # Production environment
+        # You can create an OAuth service application here to get client_id, public_key, private_key: https://www.coze.cn/open/oauth/apps
+        client_id: your_coze_clientId
+        public_key: your_coze_public_key
+        private_key: your_coze_private_key
+        # Personal testing, if client_id, public_key, private_key are filled, this item doesn't need to be filled
+        # You can find your personal_access_token here: https://www.coze.cn/open/oauth/pats
+        personal_access_token: your_coze_personal_token
+        url: "https://api.coze.cn" # Coze service address
+    
+    # Exit commands
+    CMD_exit:
+      - "exit"
+      - "close"
+    
+    # VLLLM configuration (Vision Language Large Model)
+    VLLLM:
+      ChatGLMVLLM:
+        type: openai
+        model_name: glm-4v-flash # Zhipu AI's vision model
+        url: https://open.bigmodel.cn/api/paas/v4/
+        api_key: your_api_key
+        max_tokens: 4096
+        temperature: 0.7
+        top_p: 0.9
+        security: # Image security configuration
+          max_file_size: 10485760 # 10MB
+          max_pixels: 16777216 # 16M pixels
+          max_width: 4096
+          max_height: 4096
+          allowed_formats: ["jpeg", "jpg", "png", "webp", "gif"]
+          enable_deep_scan: true
+          validation_timeout: 10s
+      OllamaVLLM:
+        type: ollama
+        model_name: qwen2.5vl # Local vision model
+        url: http://localhost:11434
+        max_tokens: 4096
+        temperature: 0.7
+        top_p: 0.9
+        security: # Image security configuration
+          max_file_size: 10485760 # 10MB
+          max_pixels: 16777216 # 16M pixels
+          max_width: 4096
+          max_height: 4096
+          allowed_formats: ["jpeg", "jpg", "png", "webp", "gif"]
+          enable_deep_scan: true
+          validation_timeout: 10s
+    
+    # Connection pool configuration
+    pool_config:
+      pool_min_size: 5
+      pool_max_size: 20
+      pool_refill_size: 3
+      pool_check_interval: 30
+    mcp_pool_config:
+      pool_min_size: 5
+      pool_max_size: 20
+      pool_refill_size: 3
+      pool_check_interval: 30
+
+

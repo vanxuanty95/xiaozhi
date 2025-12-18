@@ -1,0 +1,161 @@
+package deepgram
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"time"
+	"xiaozhi-server-go/src/core/providers/tts"
+
+	"github.com/gorilla/websocket"
+)
+
+// Provider Deepgram TTS provider
+type Provider struct {
+	*tts.BaseProvider
+	baseURL string
+}
+
+// NewProvider Creates Deepgram TTS provider
+func NewProvider(config *tts.Config, deleteFile bool) (*Provider, error) {
+	base := tts.NewBaseProvider(config, deleteFile)
+
+	// Construct URL with parameters
+	// u := fmt.Sprintf("%v?model=%s&encoding=%s&sample_rate=%d",
+	u := fmt.Sprintf("%v?model=%s", config.Cluster, config.Voice)
+	return &Provider{
+		BaseProvider: base,
+		baseURL:      u,
+	}, nil
+}
+
+// ToTTS Implements text to speech conversion
+func (p *Provider) ToTTS(text string) (string, error) {
+	// Create WebSocket connection
+	header := http.Header{"Authorization": []string{fmt.Sprintf("token %s", p.Config().Token)}}
+	conn, _, err := websocket.DefaultDialer.Dial(p.baseURL, header)
+	if err != nil {
+		return "", fmt.Errorf("Failed to connect to Deepgram TTS server: %v", err)
+	}
+	defer conn.Close()
+
+	// Send text message
+	speakRequest := map[string]string{
+		"type": "Speak",
+		"text": text,
+	}
+	requestBytes, err := json.Marshal(speakRequest)
+	if err != nil {
+		return "", fmt.Errorf("Failed to serialize request: %v", err)
+	}
+
+	if err := conn.WriteMessage(websocket.TextMessage, requestBytes); err != nil {
+		return "", fmt.Errorf("Failed to send speak request: %v", err)
+	}
+
+	// Send Flush control message to ensure all audio data is returned
+	flushRequest := map[string]string{"type": "Flush"}
+	if err := conn.WriteJSON(flushRequest); err != nil {
+		return "", fmt.Errorf("Failed to send Flush request: %v", err)
+	}
+
+	// Create temporary file
+	outputDir := p.Config().OutputDir
+	if outputDir == "" {
+		outputDir = "tmp"
+	}
+	if err := os.MkdirAll(outputDir, 0755); err != nil {
+		return "", fmt.Errorf("Failed to create output directory: %v", err)
+	}
+
+	// ext := getFileExtension(p.Config().Encoding)
+	ext := "mp3"
+	tempFile := filepath.Join(outputDir, fmt.Sprintf("deepgram_tts_%d.%s", time.Now().UnixNano(), ext))
+	// Receive audio data
+	var lastSeqID int
+	// Receive audio data
+	var audioBuffer bytes.Buffer
+loop:
+	for {
+		messageType, message, err := conn.ReadMessage()
+		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseNormalClosure) {
+				return "", fmt.Errorf("Abnormal response reception: %v", err)
+			}
+			break // Normal closure
+		}
+
+		switch messageType {
+		case websocket.TextMessage:
+			// Handle control message response
+			var response struct {
+				Type       string `json:"type"`
+				SequenceID int    `json:"sequence_id,omitempty"`
+				Error      string `json:"error,omitempty"`
+			}
+
+			if err := json.Unmarshal(message, &response); err != nil {
+				return "", fmt.Errorf("Failed to parse control message: %v", err)
+			}
+
+			switch response.Type {
+			case "Flushed":
+				// Record last sequence ID
+				lastSeqID = response.SequenceID
+				break loop
+			case "close":
+				// Server confirms closure
+				break loop
+			case "error":
+				return "", fmt.Errorf("Deepgram TTS error: %s", response.Error)
+			}
+		case websocket.BinaryMessage:
+			// Binary audio data
+			// Write binary audio data directly to file
+			// Buffer in memory for integrity check
+			audioBuffer.Write(message)
+		case websocket.CloseMessage:
+			break loop
+		}
+	}
+
+	// Verify audio integrity (optional)
+	// Check if audio data was received
+	if lastSeqID > 0 && audioBuffer.Len() == 0 {
+		return "", fmt.Errorf("Audio data incomplete, last received sequence number: %d", lastSeqID)
+	}
+
+	// Write audio file
+	if err := os.WriteFile(tempFile, audioBuffer.Bytes(), 0644); err != nil {
+		return "", fmt.Errorf("Failed to write audio file: %v", err)
+	}
+
+	return tempFile, nil
+}
+
+// getFileExtension Get file extension based on encoding
+func getFileExtension(encoding string) string {
+	switch encoding {
+	case "linear16":
+		return "wav"
+	case "opus":
+		return "opus"
+	case "flac":
+		return "flac"
+	case "aac":
+		return "aac"
+	case "alaw", "mulaw":
+		return "wav"
+	default: // mp3
+		return "mp3"
+	}
+}
+
+func init() {
+	tts.Register("deepgram", func(config *tts.Config, deleteFile bool) (tts.Provider, error) {
+		return NewProvider(config, deleteFile)
+	})
+}

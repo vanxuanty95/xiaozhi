@@ -1,0 +1,29 @@
+FROM alpine:latest
+
+# Install minimal runtime dependencies
+RUN apk add --no-cache \
+    ca-certificates
+
+WORKDIR /app
+
+# Copy SSE proxy binary only (no longer needs mcp-server as subprocess)
+COPY mcp-sse-proxy /app/mcp-sse-proxy
+
+# Create necessary directories
+RUN mkdir -p /app/logs && \
+    chmod +x /app/mcp-sse-proxy && \
+    chmod 755 /app/logs
+
+# Expose HTTP port for SSE proxy
+EXPOSE 8081
+
+# Environment variables
+ENV MCP_PROXY_ADDR=:8081
+ENV MCP_SERVER_URL=http://xiaozhi-mcp-server:8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8081/health || exit 1
+
+CMD ["./mcp-sse-proxy"]
+

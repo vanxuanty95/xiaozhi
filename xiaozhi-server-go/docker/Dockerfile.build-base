@@ -1,0 +1,39 @@
+FROM golang:1.24-alpine
+
+# Install build dependencies
+# Use --no-scripts to avoid busybox trigger issues during ARM64 cross-compilation via QEMU
+RUN apk update && \
+    apk add --no-cache --no-scripts \
+    build-base \
+    pkgconfig \
+    wget \
+    musl-dev
+
+# Download and build libopus statically
+RUN wget https://archive.mozilla.org/pub/opus/opus-1.3.1.tar.gz && \
+    tar xf opus-1.3.1.tar.gz && \
+    cd opus-1.3.1 && \
+    ./configure --prefix=/usr/local --enable-static --disable-shared --disable-doc --disable-extra-programs && \
+    make -j$(nproc) && \
+    make install && \
+    cd .. && \
+    rm -rf opus-1.3.1 opus-1.3.1.tar.gz
+
+# Remove only wget (no longer needed after libopus build)
+# Keep build-base (contains gcc) as it's required for CGO compilation
+RUN apk del --no-scripts wget
+
+# Set environment variables for CGO
+ENV CGO_ENABLED=1
+ENV CGO_LDFLAGS="-L/usr/local/lib -lopus -lm"
+ENV PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+
+# Pre-download Go dependencies to speed up builds
+# Copy go.mod and go.sum (if exists) to cache dependencies
+# This layer will be cached unless go.mod/go.sum change
+WORKDIR /workspace
+COPY go.mod go.sum* ./
+RUN go mod download
+
+# Note: The actual source code will be mounted/copied during build
+# This just pre-caches the dependencies

@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xiaozhi-mcp-server
+  namespace: xiaozhi
+  labels:
+    app: xiaozhi-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: xiaozhi-mcp-server
+  template:
+    metadata:
+      labels:
+        app: xiaozhi-mcp-server
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      containers:
+      - name: xiaozhi-mcp-server
+        image: ghcr.io/vanxuanty95/xiaozhi-server-go-mcp-server:latest  # This will be updated by GitHub Actions
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        env:
+        - name: MCP_SERVER_HTTP_ADDR
+          value: ":8080"
+        # NOTE: All user-specific credentials (Email, Home Assistant, Weather) are stored 
+        # in the database and passed dynamically by the main server when calling MCP tools.
+        # No static credentials needed here - they come from user configuration in the database.
+        
+        # Weather service configuration (optional - for system-wide default only)
+        - name: WEATHER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: weather-api-key
+              optional: true
+
+        # Gmail OAuth2 (used for Gmail API sending)
+        - name: GOOGLE_OAUTH_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: google-oauth-client-id
+              optional: true
+        - name: GOOGLE_OAUTH_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: xiaozhi-mcp-secrets
+              key: google-oauth-client-secret
+              optional: true
+        resources:
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 3
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+      volumes:
+      - name: logs
+        emptyDir: {}
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: xiaozhi-mcp-server
+  namespace: xiaozhi
+  labels:
+    app: xiaozhi-mcp-server
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  selector:
+    app: xiaozhi-mcp-server
